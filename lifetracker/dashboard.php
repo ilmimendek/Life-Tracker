@@ -4,6 +4,12 @@ $bulan = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus',
 $title = 'Halo, ' . (user()['name'] ?? '');
 $subtitle = $hari[date('w')] . ', ' . date('j') . ' ' . $bulan[date('n')] . ' ' . date('Y');
 require 'includes/header.php';
+?>
+<section class="dashboard-intro" aria-label="Pesan hari ini">
+  <div><span class="eyebrow">RUANG KECIL UNTUK PROGRES BESAR</span><p>Fokus pada yang bisa kamu lakukan hari ini.</p></div>
+  <span class="intro-spark" aria-hidden="true">✦</span>
+</section>
+<?php
 require 'views/partials/summary.php'; ?>
 <div class="grid">
   <?php require 'views/partials/habits.php'; ?>
