@@ -23,6 +23,9 @@ $nav = ['dashboard'=>['Dashboard','◐'],'habits'=>['Habit','✓'],'tasks'=>['Tu
 <main class="content">
 <header class="topbar">
   <div><h1><?= e($title ?? '') ?></h1><p class="muted"><?= e($subtitle ?? '') ?></p></div>
-  <a href="profile.php" class="avatar"><?php if (!empty($u['avatar'])): ?><img src="<?= e($u['avatar']) ?>" alt="Foto profil"><?php else: ?><?= e(mb_substr($u['name'] ?? 'U', 0, 1)) ?><?php endif; ?></a>
+  <div class="topbar-actions">
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Ganti tema tampilan" title="Ganti tema tampilan"><span aria-hidden="true">◐</span></button>
+    <a href="profile.php" class="avatar"><?php if (!empty($u['avatar'])): ?><img src="<?= e($u['avatar']) ?>" alt="Foto profil"><?php else: ?><?= e(mb_substr($u['name'] ?? 'U', 0, 1)) ?><?php endif; ?></a>
+  </div>
 </header>
 <?php if ($f = flash()): ?><div class="alert <?= $f[0] ?>"><?= e($f[1]) ?></div><?php endif; ?>

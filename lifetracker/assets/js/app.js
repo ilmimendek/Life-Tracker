@@ -1,6 +1,136 @@
 // LifeTracker – interaksi ringan tanpa library.
 const csrf = document.querySelector('meta[name=csrf]')?.content;
 
+// Tema tampilan, disimpan pada perangkat ini.
+const themeToggle = document.querySelector('[data-theme-toggle]');
+const savedTheme = localStorage.getItem('lifetracker-theme');
+if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
+
+function updateThemeButton() {
+  if (!themeToggle) return;
+  const isDark = document.documentElement.dataset.theme === 'dark'
+    || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  themeToggle.innerHTML = `<span aria-hidden="true">${isDark ? '☀' : '☾'}</span>`;
+  themeToggle.setAttribute('aria-label', `Aktifkan tema ${isDark ? 'terang' : 'gelap'}`);
+  themeToggle.title = `Aktifkan tema ${isDark ? 'terang' : 'gelap'}`;
+}
+
+updateThemeButton();
+themeToggle?.addEventListener('click', () => {
+  const isDark = document.documentElement.dataset.theme === 'dark'
+    || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  const theme = isDark ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem('lifetracker-theme', theme);
+  updateThemeButton();
+});
+
+// Timer fokus tetap berjalan saat halaman ditutup atau dibuka kembali.
+const focusDial = document.querySelector('[data-focus-dial]');
+if (focusDial) {
+  const focusTime = document.querySelector('[data-focus-time]');
+  const focusMode = document.querySelector('[data-focus-mode]');
+  const focusMessage = document.querySelector('[data-focus-message]');
+  const focusSessions = document.querySelector('[data-focus-sessions]');
+  const toggleButton = document.querySelector('[data-focus-toggle]');
+  const storageKey = 'lifetracker-focus';
+  const durations = { focus: 25 * 60, break: 5 * 60 };
+  const today = new Date().toLocaleDateString('sv-SE');
+  let state;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    state = saved && ['focus', 'break'].includes(saved.mode)
+      ? {
+          mode: saved.mode,
+          remaining: Number.isFinite(saved.remaining) ? Math.min(durations[saved.mode], Math.max(0, saved.remaining)) : durations[saved.mode],
+          endAt: Number.isFinite(saved.endAt) ? saved.endAt : null,
+          running: saved.running === true && Number.isFinite(saved.endAt),
+          sessions: Number.isSafeInteger(saved.sessions) && saved.sessions >= 0 ? saved.sessions : 0,
+          date: typeof saved.date === 'string' ? saved.date : today
+        }
+      : { mode: 'focus', remaining: durations.focus, endAt: null, running: false, sessions: 0, date: today };
+  } catch {
+    state = { mode: 'focus', remaining: durations.focus, endAt: null, running: false, sessions: 0, date: today };
+  }
+  if (state.date !== today) {
+    state.sessions = 0;
+    state.date = today;
+  }
+
+  function saveFocus() {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+  }
+
+  function completeFocus() {
+    if (state.mode === 'focus') state.sessions += 1;
+    state.running = false;
+    state.endAt = null;
+    state.mode = state.mode === 'focus' ? 'break' : 'focus';
+    state.remaining = durations[state.mode];
+    focusMessage.textContent = state.mode === 'break'
+      ? 'Sesi fokus selesai. Waktunya istirahat sejenak!'
+      : 'Istirahat selesai. Siap kembali fokus?';
+    saveFocus();
+  }
+
+  function renderFocus() {
+    const remaining = state.running ? Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000)) : state.remaining;
+    if (state.running && remaining === 0) completeFocus();
+    const seconds = state.running ? Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000)) : state.remaining;
+    focusTime.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    focusMode.textContent = state.mode === 'focus' ? 'Waktu fokus' : 'Waktu istirahat';
+    focusSessions.textContent = state.sessions;
+    focusDial.style.setProperty('--focus-progress', `${((durations[state.mode] - seconds) / durations[state.mode]) * 100}%`);
+    toggleButton.textContent = state.running ? 'Jeda sebentar' : 'Mulai fokus';
+    toggleButton.setAttribute('aria-label', state.running ? 'Jeda timer fokus' : 'Mulai timer fokus');
+    document.querySelectorAll('[data-focus-set]').forEach(button => {
+      const active = button.dataset.focusSet === state.mode;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  if (state.running && state.endAt <= Date.now()) completeFocus();
+  renderFocus();
+  window.setInterval(renderFocus, 1000);
+
+  document.querySelectorAll('[data-focus-set]').forEach(button => button.addEventListener('click', () => {
+    state.mode = button.dataset.focusSet;
+    state.remaining = durations[state.mode];
+    state.running = false;
+    state.endAt = null;
+    focusMessage.textContent = state.mode === 'focus'
+      ? 'Satu langkah kecil. Fokus pada satu hal.'
+      : 'Tarik napas, regangkan badan, lalu kembali.';
+    saveFocus();
+    renderFocus();
+  }));
+
+  toggleButton.addEventListener('click', () => {
+    if (state.running) {
+      state.remaining = Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000));
+      state.running = false;
+      state.endAt = null;
+    } else {
+      state.running = true;
+      state.endAt = Date.now() + state.remaining * 1000;
+    }
+    focusMessage.textContent = state.running ? 'Tarik napas. Kamu sedang melakukannya dengan baik.' : 'Timer dijeda. Lanjutkan kapan saja.';
+    saveFocus();
+    renderFocus();
+  });
+
+  document.querySelector('[data-focus-reset]').addEventListener('click', () => {
+    state.running = false;
+    state.endAt = null;
+    state.remaining = durations[state.mode];
+    focusMessage.textContent = 'Satu langkah kecil. Fokus pada satu hal.';
+    saveFocus();
+    renderFocus();
+  });
+}
+
 async function api(data) {
   data.append('csrf', csrf);
   const res = await fetch('api.php', { method: 'POST', body: data });
