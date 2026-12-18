@@ -150,6 +150,78 @@ function updateSummary({ pct, streak, expense }) {
   if (today) today.style.height = Math.max(pct, 3) + '%';
 }
 
+function updateTaskFilters() {
+  document.querySelectorAll('[data-task-list]').forEach(list => {
+    const panel = list.closest('.panel');
+    const search = panel.querySelector('[data-task-search]');
+    if (!search) return;
+
+    const query = search.value.trim().toLocaleLowerCase('id-ID');
+    const activeFilter = panel.querySelector('[data-task-filter].active')?.dataset.taskFilter ?? 'all';
+    const items = [...list.querySelectorAll('[data-task-item]')];
+    let visibleCount = 0;
+
+    items.forEach(item => {
+      const isDone = item.dataset.taskDone === 'true';
+      const matchesFilter = activeFilter === 'all'
+        || (activeFilter === 'done' && isDone)
+        || (activeFilter === 'pending' && !isDone);
+      const matchesSearch = item.textContent.toLocaleLowerCase('id-ID').includes(query);
+      item.hidden = !matchesFilter || !matchesSearch;
+      if (!item.hidden) visibleCount += 1;
+    });
+
+    const emptyMessage = panel.querySelector('[data-task-empty-results]');
+    if (emptyMessage) emptyMessage.hidden = visibleCount > 0;
+
+    const countLabel = panel.querySelector('[data-task-count]');
+    if (countLabel) countLabel.textContent = `${visibleCount} dari ${items.length} tugas ditampilkan`;
+
+    panel.querySelectorAll('[data-task-filter-count]').forEach(count => {
+      const filter = count.dataset.taskFilterCount;
+      const filteredCount = items.filter(item => {
+        const isDone = item.dataset.taskDone === 'true';
+        return filter === 'all' || (filter === 'done' && isDone) || (filter === 'pending' && !isDone);
+      }).length;
+      count.textContent = filteredCount;
+    });
+  });
+}
+
+updateTaskFilters();
+
+document.addEventListener('input', event => {
+  if (event.target.matches('[data-task-search]')) updateTaskFilters();
+});
+
+document.addEventListener('click', event => {
+  const filter = event.target.closest('[data-task-filter]');
+  if (!filter) return;
+  const panel = filter.closest('.panel');
+  panel.querySelectorAll('[data-task-filter]').forEach(button => {
+    const active = button === filter;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  updateTaskFilters();
+});
+
+document.addEventListener('keydown', event => {
+  const target = event.target;
+  const isEditing = target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName);
+  if (event.key === '/' && !isEditing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const search = document.querySelector('[data-task-search]');
+    if (search) {
+      event.preventDefault();
+      search.focus();
+    }
+  } else if (event.key === 'Escape' && target.matches('[data-task-search]')) {
+    target.value = '';
+    updateTaskFilters();
+    target.blur();
+  }
+});
+
 const fd = (obj) => { const f = new FormData(); for (const k in obj) f.append(k, obj[k]); return f; };
 
 // Toggle habit / tugas
@@ -157,6 +229,11 @@ document.addEventListener('change', e => {
   const t = e.target.closest('[data-toggle]');
   if (!t) return;
   t.closest('li')?.classList.toggle('done', t.checked && t.dataset.toggle === 'task_toggle');
+  const taskItem = t.closest('[data-task-item]');
+  if (taskItem) {
+    taskItem.dataset.taskDone = String(t.checked);
+    updateTaskFilters();
+  }
   api(fd({ action: t.dataset.toggle, id: t.value }));
 });
 

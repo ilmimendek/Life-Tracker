@@ -2,6 +2,8 @@
 
 Aplikasi pelacak kebiasaan, tugas, pengeluaran, dan jurnal dengan akun multi-pengguna.
 PHP 8+ native, MySQL, CSS, dan JS tanpa framework.
+Dashboard dilengkapi timer Pomodoro; daftar tugas mendukung pencarian, filter status,
+dan pintasan `/` untuk langsung mencari.
 
 ## Menyiapkan database
 
@@ -27,10 +29,10 @@ Jika database berisi hash kata sandi seed lama yang tidak valid, impor akan
 memperbaikinya hanya untuk akun contoh yang belum pernah mengganti kata sandi.
 
 Konfigurasi database dimuat dari file `.env` di folder `lifetracker` (atau dari
-environment PHP). Isi `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, dan
-`DB_PASSWORD`. Nilai default-nya adalah `127.0.0.1`, `3306`, `life_tracker`,
-`root`, dan kata sandi kosong. Environment dari server memiliki prioritas atas
-nilai di `.env`; jangan commit file `.env` ke repository.
+environment PHP). Untuk pengembangan lokal, gunakan `DB_HOST=127.0.0.1`,
+`DB_PORT=3306`, `DB_NAME=life_tracker`, `DB_USER=root`, dan `DB_PASSWORD=`
+atau sesuaikan dengan instalasi MySQL lokal. Environment dari server memiliki
+prioritas atas nilai di `.env`; jangan commit file `.env` ke repository.
 
 ## Menjalankan aplikasi
 

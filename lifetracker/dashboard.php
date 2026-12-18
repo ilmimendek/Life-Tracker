@@ -6,7 +6,7 @@ $subtitle = $hari[date('w')] . ', ' . date('j') . ' ' . $bulan[date('n')] . ' ' 
 require 'includes/header.php';
 ?>
 <section class="dashboard-intro" aria-label="Pesan hari ini">
-  <div><span class="eyebrow">RUANG KECIL UNTUK PROGRES BESAR</span><p>Fokus pada yang bisa kamu lakukan hari ini.</p></div>
+  <div><span class="eyebrow">RUANG KECIL UNTUK PROGRES BESAR</span><p>Pelan-pelan juga tetap maju. Mulai dari satu hal hari ini.</p></div>
   <div class="intro-actions"><a href="#focus">Mulai sesi fokus <span aria-hidden="true">→</span></a><span class="intro-spark" aria-hidden="true">✦</span></div>
 </section>
 <?php

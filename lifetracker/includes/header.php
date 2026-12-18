@@ -7,12 +7,13 @@ $nav = ['dashboard'=>['Dashboard','◐'],'habits'=>['Habit','✓'],'tasks'=>['Tu
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf" content="<?= csrf() ?>">
 <title><?= e($title ?? 'LifeTracker') ?> – LifeTracker</title>
+<meta name="theme-color" content="#142720">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
 </head><body class="app">
 <aside class="sidebar">
-  <a class="brand" href="dashboard.php">LifeTracker</a>
+  <a class="brand" href="dashboard.php"><span class="brand-symbol" aria-hidden="true">L</span><span>LifeTracker<small>HARI INI, LEBIH BAIK</small></span></a>
   <nav>
   <?php foreach ($nav as $k => [$label, $ic]): ?>
     <a href="<?= $k ?>.php" class="<?= $page === $k ? 'active' : '' ?>"><span class="ic"><?= $ic ?></span><span><?= $label ?></span></a>
